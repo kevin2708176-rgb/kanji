@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>てがき漢字ドリル｜小1〜中3 漢字練習ゲーム</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ========== スタート画面 ========== -->
+    <section id="screen-start" class="screen active" aria-label="スタート画面">
+      <header class="start-header">
+        <div class="start-top-row">
+          <span class="notebook-tag">📓 学習ノート</span>
+          <button id="btn-mute-start" class="icon-btn mute-btn" type="button" aria-label="効果音のオンオフ">🔊</button>
+        </div>
+        <h1 class="app-title">
+          <span class="title-ruby">てがき かんじ れんしゅう</span>
+          <span class="title-main">✏️ 手書き漢字ドリル</span>
+        </h1>
+        <div class="rule-pills">
+          <span class="rule-pill">⏱ 1分30秒</span>
+          <span class="rule-pill">⭐ 1問 100点</span>
+          <span class="rule-pill">🔁 間違い復習</span>
+        </div>
+      </header>
+
+      <main class="start-body">
+        <div class="section-label">
+          <span>学年をえらんでね</span>
+          <span id="total-count-badge" class="sub-badge">小1〜中3</span>
+        </div>
+
+        <div id="grade-grid" class="grade-grid" role="radiogroup" aria-label="学年選択">
+          <!-- JSで小1〜中3を生成 -->
+        </div>
+
+        <button id="btn-grade-all" class="grade-all-btn" type="button">
+          <span class="grade-all-title">🌈 全学年ミックス（小1〜中3）</span>
+          <span id="grade-all-count" class="grade-all-sub">全問ランダム</span>
+        </button>
+      </main>
+
+      <footer class="start-footer">
+        <div id="selected-grade-summary" class="selected-summary">小学1年生（1文字・80問）</div>
+        <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">
+          れんしゅうスタート！
+        </button>
+      </footer>
+    </section>
+
+    <!-- ========== プレイ画面 ========== -->
+    <section id="screen-play" class="screen" aria-label="プレイ画面">
+      <header class="play-header">
+        <div class="hud-row">
+          <div class="hud-left">
+            <button id="btn-quit" class="chip-btn" type="button" aria-label="タイトルにもどる">✕ やめる</button>
+            <span id="hud-grade-badge" class="grade-pill">小1</span>
+          </div>
+          <div class="hud-center">
+            <span class="timer-icon">⏱</span>
+            <span id="hud-timer" class="timer-text">01:30</span>
+          </div>
+          <div class="hud-right">
+            <span id="hud-score" class="score-pill">0点</span>
+            <button id="btn-mute-play" class="icon-btn mute-btn" type="button" aria-label="効果音のオンオフ">🔊</button>
+          </div>
+        </div>
+        <div class="timer-bar-track" aria-hidden="true">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+      </header>
+
+      <main class="play-main">
+        <!-- 問題文カード（1行の文章・対象だけひらがなヒント） -->
+        <div class="question-card">
+          <div class="question-meta">
+            <span id="question-number" class="q-num">第 1 問</span>
+            <span id="review-progress" class="q-sub"></span>
+          </div>
+          <p id="sentence-display" class="sentence-text"></p>
+        </div>
+
+        <!-- 回答スロット（1文字または2文字熟語） -->
+        <div id="answer-slots" class="answer-slots" aria-label="選択中の漢字">
+          <!-- JSで動的生成 -->
+        </div>
+
+        <!-- ヒント表示エリア（タップで展開） -->
+        <div id="hint-banner" class="hint-banner hidden" role="status">
+          <span id="hint-text"></span>
+        </div>
+
+        <!-- 手書きツールバー＋キャンバス -->
+        <div class="canvas-section">
+          <div class="canvas-tools">
+            <button id="btn-undo" class="tool-btn" type="button">↩ 1画もどす</button>
+            <button id="btn-clear" class="tool-btn" type="button">🗑 ぜんぶけす</button>
+            <button id="btn-hint" class="tool-btn tool-btn-hint" type="button">💡 ヒント</button>
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="draw-canvas" class="draw-canvas" aria-label="漢字を手書きするエリア"></canvas>
+            <div id="canvas-guide-label" class="canvas-guide-label">ここに 大きく 書いてね</div>
+          </div>
+        </div>
+
+        <!-- 認識候補チップ -->
+        <div class="candidates-section">
+          <div class="candidates-label">認識こうほ（タップしてえらぶ）</div>
+          <div id="candidates-list" class="candidates-list" role="listbox" aria-label="漢字の認識候補">
+            <div class="candidates-placeholder">文字を書くと ここに こうほ が でるよ</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- 下部アクションバー -->
+      <footer class="play-footer">
+        <button id="btn-skip" class="btn btn-secondary" type="button">パス</button>
+        <button id="btn-check" class="btn btn-primary btn-check" type="button">判定する！</button>
+      </footer>
+
+      <!-- 正誤アニメーションオーバーレイ -->
+      <div id="feedback-overlay" class="feedback-overlay hidden" aria-live="polite">
+        <div id="feedback-card" class="feedback-card">
+          <div id="feedback-symbol" class="feedback-symbol">◯</div>
+          <div id="feedback-title" class="feedback-title">せいかい！ +100点</div>
+          <div id="feedback-answer" class="feedback-answer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 結果・間違いリスト画面 ========== -->
+    <section id="screen-result" class="screen" aria-label="結果画面">
+      <header class="result-header">
+        <div id="result-mode-badge" class="result-badge">タイムアップ！</div>
+        <h2 id="result-headline" class="result-headline">よくがんばったね！</h2>
+      </header>
+
+      <main class="result-body">
+        <div class="score-summary-card">
+          <div class="score-main-label">合計点数</div>
+          <div class="score-main-value">
+            <span id="result-score">0</span><span class="score-unit">点</span>
+          </div>
+          <div class="score-stats-row">
+            <div class="stat-box stat-correct">
+              <span class="stat-label">せいかい</span>
+              <span id="result-correct-count" class="stat-val">0問</span>
+            </div>
+            <div class="stat-box stat-wrong">
+              <span class="stat-label">まちがい・パス</span>
+              <span id="result-mistake-count" class="stat-val">0問</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 間違いリスト -->
+        <div class="mistakes-section">
+          <div class="mistakes-header">
+            <h3>📝 間違いリスト（復習用）</h3>
+            <span id="mistakes-badge" class="mistakes-badge">0問</span>
+          </div>
+          <div id="mistakes-list" class="mistakes-list">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+      </main>
+
+      <footer class="result-footer">
+        <button id="btn-review-mistakes" class="btn btn-accent btn-lg hidden" type="button">
+          🔥 間違えた問題だけ復習する（1分30秒）
+        </button>
+        <div class="result-actions-row">
+          <button id="btn-retry-same" class="btn btn-primary" type="button">もういちど遊ぶ</button>
+          <button id="btn-back-home" class="btn btn-secondary" type="button">学年をえらぶ</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <script src="js/data-elem.js"></script>
+  <script src="js/data-jh.js"></script>
+  <script src="js/kanji-data.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/recognizer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
